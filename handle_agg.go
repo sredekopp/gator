@@ -10,6 +10,8 @@ import (
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/sredekopp/go/gator/internal/database"
 )
 
 type RSSFeed struct {
@@ -66,6 +68,22 @@ func scrapeFeeds(s *state) error {
 	}
 	fmt.Printf("%v:\n", rss.Channel.Title)
 	for _, item := range rss.Channel.Item {
+		pubdate, err := parseDateString(item.PubDate)
+		if err != nil {
+			return err
+		}
+		_, err = s.queries.CreatePost(context.Background(), database.CreatePostParams{
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: item.Description,
+			PublishedAt: pubdate,
+			FeedID:      feed.ID,
+		})
+		if err != nil {
+			return err
+		}
 		fmt.Printf(" - %v\n", item.Title)
 	}
 
@@ -75,6 +93,10 @@ func scrapeFeeds(s *state) error {
 	fmt.Println("Done.")
 
 	return nil
+}
+
+func parseDateString(datestr string) (time.Time, error) {
+	return time.Now(), nil
 }
 
 func fetchFeed(ctx context.Context, url string) (*RSSFeed, error) {

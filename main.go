@@ -45,11 +45,12 @@ func main() {
 	commands := commands{handlers: make(map[string]func(*state, command) error)}
 	commands.register("register", handlerRegister)
 	commands.register("login", handlerLogin)
+	commands.register("users", handlerUsers)
 	commands.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commands.register("follow", middlewareLoggedIn(handlerFollow))
 	commands.register("unfollow", middlewareLoggedIn(handlerUnfollow))
+	commands.register("browse", middlewareLoggedIn(handlerBrowse))
 	commands.register("following", middlewareLoggedIn(handlerFollowing))
-	commands.register("users", handlerUsers)
 	commands.register("feeds", handlerFeeds)
 	commands.register("agg", handlerAgg)
 	commands.register("reset", handlerReset)
